@@ -1,0 +1,15 @@
+ReelBox — Movie Rental (Java)
+Copyright 2026 netdevspaces (https://netdevspaces.com)
+
+This product was created by netdevspaces as a teaching project.
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+If you redistribute this work or a derivative of it, Section 4(d) of the License
+requires you to include this NOTICE file. netdevspaces also asks that deployed
+copies keep the "Built by netdevspaces.com" credit in the site footer.
+
+Third-party content:
+- The movie poster images in src/main/resources/static/posters/ are copyrighted
+  by their respective studios and distributors. They are included only to
+  illustrate the sample catalog and are NOT covered by the Apache License.
+  Replace or remove them before any commercial use.

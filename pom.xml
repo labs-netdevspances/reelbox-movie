@@ -16,6 +16,20 @@
     <version>1.0.0</version>
     <name>ReelBox Movie Rental</name>
     <description>Movie rental web app: Spring Boot, Thymeleaf, Spring Security, JPA</description>
+    <url>https://netdevspaces.com</url>
+
+    <organization>
+        <name>netdevspaces</name>
+        <url>https://netdevspaces.com</url>
+    </organization>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
 
     <properties>
         <java.version>21</java.version>

@@ -73,6 +73,27 @@ mvn package
 java -jar target/movie-rental-1.0.0.jar
 ```
 
+### Production mode
+
+Use the `prod` profile for any copy that is reachable from the internet:
+
+```bash
+export SECRET_KEY="$(openssl rand -base64 48)"
+export ADMIN_EMAIL=you@example.com
+export ADMIN_PASSWORD='a-long-unique-password'        # 12+ characters
+java -jar target/movie-rental-1.0.0.jar --spring.profiles.active=prod          # or prod,mysql
+```
+
+In production mode the app:
+- **refuses to start** unless `SECRET_KEY` is set to a random value of at least 32 characters
+- loads the sample movie catalog but **no demo accounts**. Instead it creates your admin from `ADMIN_EMAIL` and
+  `ADMIN_PASSWORD`, or promotes an existing user with that email. Once the account exists, remove `ADMIN_PASSWORD`
+  from the environment; an existing user's password is never changed.
+- sends login cookies **only over HTTPS**. For a lab served over plain HTTP, set `SESSION_COOKIE_SECURE=false`, or
+  logging in will silently fail.
+- trusts `X-Forwarded-*` headers from a reverse proxy or load balancer (nginx, AWS ALB, Elastic Beanstalk)
+- never shows stack traces or error details to visitors
+
 ### MySQL
 
 ```bash
@@ -89,7 +110,8 @@ Set these as environment variables, or the matching `reelbox.*` keys in `applica
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SECRET_KEY` | dev value | Signs the remember-me cookie. **Set a long random value in production.** |
+| `SECRET_KEY` | dev value | Signs the remember-me cookie. **Required in production: 32+ random characters.** |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | Create or promote this admin account on startup (password 12+ characters) |
 | `PORT` | 8080 | HTTP port |
 | `DATABASE_URL` / `DATABASE_USER` / `DATABASE_PASSWORD` | H2 file in `./data` | JDBC connection |
 | `MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE` | localhost / 3306 / root / empty / reelbox_java | Used with the `mysql` profile |
@@ -98,8 +120,8 @@ Set these as environment variables, or the matching `reelbox.*` keys in `applica
 | `LATE_FEE_PER_DAY` | 1.50 | Fee per late day; any part of a day counts as a full day |
 | `LATE_GRACE_HOURS` | 1 | A return within this window after the due time isn't late |
 | `MAX_ACTIVE_RENTALS` | 5 | Most movies one customer can rent at once |
-| `SEED` / `SEED_DEMO_DATA` | true / true | Load the sample catalog / demo accounts into an empty database |
-| `SESSION_COOKIE_SECURE` | false | Set to `true` when served over HTTPS |
+| `SEED` / `SEED_DEMO_DATA` | true / true | Load the sample catalog / demo accounts into an empty database (demo accounts are always off in `prod`) |
+| `SESSION_COOKIE_SECURE` | false (true in `prod`) | Send login cookies only over HTTPS |
 
 `GET /healthz` returns 200 when the database answers, for load-balancer health checks.
 
@@ -109,9 +131,9 @@ Set these as environment variables, or the matching `reelbox.*` keys in `applica
 mvn test
 ```
 
-24 end-to-end tests run on an in-memory H2 database. They cover the catalog search and filters, authentication and
-access control, CSRF, renting (stock, limits, blockers), late fees and the grace period, returns and fee payment,
-reviews, wishlist, account pages, and the admin screens.
+28 tests run on in-memory H2 databases. They cover the catalog search and filters, authentication and access
+control, CSRF, renting (stock, limits, blockers), late fees and the grace period, returns and fee payment, reviews,
+wishlist, account pages, the admin screens, and production mode (startup checks and the first admin account).
 
 ## Project layout
 
@@ -138,7 +160,13 @@ src/test/java/com/reelbox/ReelBoxApplicationTests.java
 - Tables are created and updated by Hibernate (`ddl-auto=update`). Before you change the schema of a live database,
   add Flyway or Liquibase.
 
-## Credits
+## Credits and license
 
 ReelBox was created by **[netdevspaces](https://netdevspaces.com)** as a teaching project. Every page footer has a
 "Built by netdevspaces.com" credit; please keep it when you deploy or adapt the app.
+
+Copyright 2026 netdevspaces. Licensed under the [Apache License, Version 2.0](LICENSE). If you redistribute this
+code or a modified version, you must keep the [NOTICE](NOTICE) file and the copyright notices.
+
+The movie posters in `static/posters/` belong to their studios and distributors. They are included only to
+illustrate the sample catalog and are not covered by the Apache License.
