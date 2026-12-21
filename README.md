@@ -58,6 +58,7 @@ mvn spring-boot:run          # http://localhost:8080
 
 On first start the app creates its tables and loads 22 sample movies with posters, cast and directors. It also adds
 demo users, rentals, reviews and payments. Data is kept in an H2 file under `./data/`; delete that folder to start over.
+See [Database](#database) for MySQL and for changing the tables.
 
 | Role | Email | Password |
 |---|---|---|
@@ -94,6 +95,11 @@ In production mode the app:
 - trusts `X-Forwarded-*` headers from a reverse proxy or load balancer (nginx, AWS ALB, Elastic Beanstalk)
 - never shows stack traces or error details to visitors
 
+## Database
+
+ReelBox needs no database setup. By default it uses **H2**, a database that runs inside the app and keeps its data in
+`./data/reelbox.mv.db`. Only one running app can open that file, so use MySQL for anything you deploy.
+
 ### MySQL
 
 ```bash
@@ -103,6 +109,30 @@ MYSQL_USER=root MYSQL_PASSWORD=secret java -jar target/movie-rental-1.0.0.jar --
 This uses the database `reelbox_java` and creates it if the user is allowed to. Use a different database from the
 Python app's `movie_rental`: the table layouts differ slightly. For example, roles are stored in upper case and
 `movie_cast` has its own id column.
+
+### Changing the tables (Flyway)
+
+The tables are created by [Flyway](https://documentation.red-gate.com/flyway) from the SQL files in
+`src/main/resources/db/migration/`. On startup Flyway runs each file it hasn't run yet, in version order, and records
+it in the `flyway_schema_history` table. Hibernate then checks that the tables match the Java entities and **refuses to
+start if they don't**, naming the missing table or column.
+
+To change the schema, for example to add a trailer link to movies:
+
+1. Add the field to the entity (`domain/Movie.java`).
+2. Add a new file with the next version number, such as `V2__add_movie_trailer_url.sql`:
+   ```sql
+   alter table movies add column trailer_url varchar(500);
+   ```
+3. Restart the app. Flyway applies V2 once, on every database where the app runs.
+
+Rules to follow:
+- **Never edit a migration that has already run** on any database. Flyway stores a checksum of each file and refuses
+  to start when one changes. Fix a mistake with another migration.
+- Write SQL that both H2 and MySQL accept (`V1__initial_schema.sql` shows the types to use), since the same files run
+  on both. Check with `mvn test`, which runs every migration on H2.
+
+Databases created by ReelBox before Flyway was added are recognised as being at version 1 and keep their data.
 
 ## Configuration
 
@@ -131,9 +161,10 @@ Set these as environment variables, or the matching `reelbox.*` keys in `applica
 mvn test
 ```
 
-28 tests run on in-memory H2 databases. They cover the catalog search and filters, authentication and access
+31 tests run on in-memory H2 databases. They cover the catalog search and filters, authentication and access
 control, CSRF, renting (stock, limits, blockers), late fees and the grace period, returns and fee payment, reviews,
-wishlist, account pages, the admin screens, and production mode (startup checks and the first admin account).
+wishlist, account pages, the admin screens, production mode (startup checks and the first admin account), and the database
+migrations (a new database, one created before Flyway, and a schema that no longer matches the entities).
 
 ## Project layout
 
@@ -148,7 +179,8 @@ src/main/java/com/reelbox/
 src/main/resources/
   templates/  Thymeleaf pages; layout.html + fragments.html hold the shared layout and components
   static/     css/style.css (the ReelBox design system) and posters/
-src/test/java/com/reelbox/ReelBoxApplicationTests.java
+  db/migration/  Flyway migrations: V1__initial_schema.sql, then V2__..., V3__...
+src/test/java/com/reelbox/  ReelBoxApplicationTests, config/ProductionModeTests, config/DatabaseMigrationTests
 ```
 
 ## Notes
@@ -157,8 +189,6 @@ src/test/java/com/reelbox/ReelBoxApplicationTests.java
 - Posters for the sample movies are in `static/posters/`. They are small images from each film's Wikipedia article,
   for demo use only. For other movies, enter an `https://` URL or a `/posters/...` path. A movie with no poster gets a
   coloured placeholder.
-- Tables are created and updated by Hibernate (`ddl-auto=update`). Before you change the schema of a live database,
-  add Flyway or Liquibase.
 
 ## Credits and license
 
