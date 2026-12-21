@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Users', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5"><div class="admin-shell">
+<aside th:replace="~{admin/layout :: sidebar}"></aside>
+<div class="admin-main min-w-0">
+<div class="page-head"><h1>Customers &amp; users</h1></div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6"><input class="form-control" name="q" th:value="${q}" placeholder="Name, email or phone"></div>
+  <div class="col-sm-3"><select class="form-select" name="role"><option value="">All roles</option>
+    <option th:each="r : ${roles}" th:value="${r}" th:selected="${role == r.name()}" th:text="${r.label()}"></option></select></div>
+  <div class="col-sm-3"><button class="btn btn-outline-light w-100">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Active rentals</th><th>Joined</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr th:each="u : ${page.content}">
+      <td><a th:href="@{/admin/users/{id}(id=${u.id})}" th:text="${u.fullName}"></a></td>
+      <td th:text="${u.email}"></td><td th:text="${u.phone ?: '—'}"></td>
+      <td><span class="badge" th:classappend="${u.admin ? 'text-bg-warning' : (u.staff ? 'text-bg-info' : 'text-bg-secondary')}" th:text="${u.role.label()}"></span></td>
+      <td th:text="${activeCounts.get(u.id)}"></td><td th:text="${@fmt.d(u.createdAt)}"></td>
+      <td><span class="badge" th:classappend="${u.active ? 'text-bg-success' : 'text-bg-danger'}" th:text="${u.active ? 'Active' : 'Disabled'}"></span></td>
+    </tr>
+    <tr th:if="${!page.hasContent()}"><td colspan="7" class="text-body-secondary">No users found.</td></tr>
+  </tbody>
+</table></div>
+<nav th:replace="~{fragments :: pagination(${page})}"></nav>
+</div></div></div></main>
+</body>
+</html>

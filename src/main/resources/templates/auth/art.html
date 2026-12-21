@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="art" class="auth-art">
+  <div class="collage" aria-hidden="true">
+    <div class="d-grid gap-3" th:each="col : ${#numbers.sequence(0, 3)}">
+      <th:block th:each="src, it : ${posters}"><img th:if="${it.index % 4 == col}" th:src="@{${src}}" alt=""></th:block>
+    </div>
+  </div>
+  <div class="copy">
+    <span class="brand-mark mb-3"><i class="bi bi-ticket-perforated-fill"></i></span>
+    <h2 class="display-6 fw-bold mb-2">Your next favourite movie<br><span class="text-gradient">is a click away.</span></h2>
+    <p class="text-body-secondary mb-0">Classics and new releases. Rent for a day or two weeks.</p>
+  </div>
+</div>
+</body>
+</html>

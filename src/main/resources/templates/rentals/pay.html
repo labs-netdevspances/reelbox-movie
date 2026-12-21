@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Pay late fee', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+  <div class="glass p-4 p-lg-5">
+    <span class="step-icon mb-3"><i class="bi bi-receipt"></i></span>
+    <h1 class="h3">Pay late fee</h1>
+    <div class="d-flex gap-3 align-items-center my-4">
+      <div style="width:60px"><th:block th:replace="~{fragments :: poster(${rental.movie}, '')}"></th:block></div>
+      <div><div class="fw-bold" th:text="${rental.movie.title}"></div>
+        <div class="small text-body-secondary">Returned [[${@fmt.n(@fees.daysLate(rental), 'day')}]] late · due [[${@fmt.d(rental.dueAt)}]], returned [[${@fmt.d(rental.returnedAt)}]]</div></div>
+    </div>
+    <div class="summary-row total mb-3"><span>Amount due</span><span th:text="${@fmt.m(rental.lateFee)}"></span></div>
+    <form method="post" th:action="@{/rentals/{id}/pay(id=${rental.id})}">
+      <div th:replace="~{fragments :: methods}"></div>
+      <button class="btn btn-warning btn-lg w-100">Pay now</button>
+    </form>
+    <a class="btn btn-link w-100 mt-2 text-body-secondary" th:href="@{/rentals}">Pay later</a>
+  </div>
+</div></div>
+</div></main>
+</body>
+</html>

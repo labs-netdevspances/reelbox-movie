@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Wishlist', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head"><div><div class="eyebrow mb-1">Saved for later</div><h1>My wishlist</h1></div>
+  <span th:if="${!items.isEmpty()}" class="chip"><i class="bi bi-heart-fill text-danger"></i> [[${items.size()}]] saved</span></div>
+<div th:if="${!items.isEmpty()}" class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-4">
+  <div class="col" th:each="item : ${items}">
+    <a th:replace="~{fragments :: movieCard(${item.movie})}"></a>
+    <form method="post" th:action="@{/movies/{id}/wishlist(id=${item.movie.id})}" class="mt-2">
+      <input type="hidden" name="next" value="/account/wishlist">
+      <button class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-heartbreak"></i> Remove</button>
+    </form>
+  </div>
+</div>
+<div th:if="${items.isEmpty()}" class="panel empty-state"><i class="bi bi-heart"></i><p class="fs-5 fw-semibold text-body mb-1">Your wishlist is empty</p><p>Tap “Add to wishlist” on any movie to save it here.</p>
+  <a class="btn btn-warning" th:href="@{/movies}">Browse movies</a></div>
+</div></main>
+</body>
+</html>

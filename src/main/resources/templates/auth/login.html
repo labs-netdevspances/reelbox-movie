@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Log in', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1">
+<div class="auth-wrap">
+  <div th:replace="~{auth/art :: art}"></div>
+  <div class="auth-form"><div class="inner">
+    <h1 class="h2 mb-1">Welcome back</h1>
+    <p class="text-body-secondary mb-4">Log in to rent and manage your movies.</p>
+    <div th:if="${param.error}" class="alert alert-danger py-2">Invalid email or password.</div>
+    <div th:if="${param.disabled}" class="alert alert-danger py-2">Your account has been disabled. Please contact support.</div>
+    <form th:action="@{/auth/login}" method="post" novalidate>
+      <input th:if="${next != null}" type="hidden" name="next" th:value="${next}">
+      <div class="mb-3"><label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="remember" name="remember"> <label class="form-check-label" for="remember">Remember me</label></div>
+      <button class="btn btn-warning btn-lg w-100">Log in</button>
+    </form>
+    <p class="mt-4 mb-0 text-center text-body-secondary">New to ReelBox? <a th:href="@{/auth/register}">Create an account</a></p>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Checkout · ' + ${movie.title}, ~{::main}, ~{::script})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="row justify-content-center"><div class="col-xl-10">
+  <a class="small text-body-secondary text-decoration-none" th:href="@{/movies/{id}(id=${movie.id})}"><i class="bi bi-arrow-left"></i> Back to [[${movie.title}]]</a>
+  <h1 class="h2 mt-3 mb-4">Checkout</h1>
+  <div th:if="${blocker != null}" class="alert alert-danger d-flex gap-3 align-items-center"><i class="bi bi-x-octagon-fill fs-4"></i>
+    <div>[[${blocker}]] <a th:href="@{/rentals}" class="alert-link">Go to my rentals</a></div></div>
+  <form method="post" th:action="@{/rentals/checkout/{id}(id=${movie.id})}" class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel d-flex gap-4">
+        <div style="width:140px;flex:none"><th:block th:replace="~{fragments :: poster(${movie}, '')}"></th:block></div>
+        <div class="flex-grow-1">
+          <h2 class="h4 mb-1" th:text="${movie.title}"></h2>
+          <div class="meta-row small mb-3"><span th:text="${movie.releaseYear}"></span>
+            <th:block th:if="${movie.mpaaRating != null}"><span class="sep"></span><span th:text="${movie.mpaaRating}"></span></th:block>
+            <th:block th:if="${movie.imdbRating != null}"><span class="sep"></span><span><i class="bi bi-star-fill text-warning"></i> [[${movie.imdbRating}]]</span></th:block></div>
+          <label class="form-label" for="days">Rental period</label>
+          <select name="days" id="days" class="form-select mb-3" onchange="updateTotal()">
+            <option th:each="d : ${#numbers.sequence(1, cfg.maxDays)}" th:value="${d}" th:selected="${d == days}" th:text="${@fmt.n(d, 'day')}"></option>
+          </select>
+          <div th:replace="~{fragments :: methods}"></div>
+        </div>
+      </div>
+      <p class="small text-body-secondary mt-3"><i class="bi bi-shield-check"></i> Payment is simulated in this demo; no card details are collected. Late returns cost [[${@fmt.m(cfg.lateFeePerDay)}]] per day.</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="glass p-4">
+        <div class="fw-bold mb-3">Order summary</div>
+        <div class="summary-row"><span class="text-body-secondary">Daily rate</span><span th:text="${@fmt.m(movie.dailyRate)}"></span></div>
+        <div class="summary-row"><span class="text-body-secondary">Days</span><span id="ndays" th:text="${days}"></span></div>
+        <div class="summary-row"><span class="text-body-secondary">Due back</span><span id="due"></span></div>
+        <div class="summary-row total"><span>Total</span><span id="total" th:text="${@fmt.m(total)}"></span></div>
+        <button class="btn btn-warning btn-lg w-100 mt-3" th:disabled="${blocker != null or !movie.available}"><i class="bi bi-lock-fill"></i> Confirm &amp; pay</button>
+      </div>
+    </div>
+  </form>
+</div></div>
+</div></main>
+<script th:inline="javascript">
+  const rate = /*[[${movie.dailyRate}]]*/ 2.99;
+  function updateTotal() {
+    const d = parseInt(document.getElementById('days').value, 10);
+    document.getElementById('total').textContent = '$' + (rate * d).toFixed(2);
+    document.getElementById('ndays').textContent = d;
+    document.getElementById('due').textContent = new Date(Date.now() + d * 864e5)
+      .toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  updateTotal();
+</script>
+</body>
+</html>

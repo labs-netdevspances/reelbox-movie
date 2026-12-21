@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${user.fullName}, ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5"><div class="admin-shell">
+<aside th:replace="~{admin/layout :: sidebar}"></aside>
+<div class="admin-main min-w-0">
+<h1 class="mb-1" style="font-size:clamp(1.6rem,2.5vw,2.1rem)" th:text="${user.fullName}"></h1>
+<p class="text-body-secondary">[[${user.email}]] · joined [[${@fmt.d(user.createdAt)}]]<th:block th:if="${balance.signum() > 0}"> · <span class="text-warning">owes [[${@fmt.m(balance)}]]</span></th:block></p>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="post" th:action="@{/admin/users/{id}(id=${user.id})}" th:object="${form}" novalidate class="panel p-4">
+      <fieldset th:disabled="${!currentUser.admin}">
+        <div class="row">
+          <div th:replace="~{fragments :: field('firstName', 'First name', 'text', 'col-sm-6')}"></div>
+          <div th:replace="~{fragments :: field('lastName', 'Last name', 'text', 'col-sm-6')}"></div>
+        </div>
+        <div th:replace="~{fragments :: field('phone', 'Phone', 'tel', '')}"></div>
+        <div th:replace="~{fragments :: field('address', 'Address', 'text', '')}"></div>
+        <div class="mb-3"><label class="form-label" for="role">Role</label>
+          <select class="form-select" th:field="*{role}" th:errorclass="is-invalid"><option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label()}"></option></select>
+          <div class="invalid-feedback" th:errors="*{role}"></div></div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" th:field="*{active}"> <label class="form-check-label" for="active1">Account enabled</label></div>
+        <button class="btn btn-warning">Save user</button>
+      </fieldset>
+      <small th:if="${!currentUser.admin}" class="text-body-secondary mt-2 d-block">Only admins can edit users.</small>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <h2 class="h5">Rentals ([[${rentals.size()}]])</h2>
+    <div class="table-responsive"><table class="table table-sm align-middle">
+      <thead><tr><th>Movie</th><th>Rented</th><th>Due</th><th>Returned</th><th>Late fee</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${rentals}"><td th:text="${r.movie.title}"></td><td th:text="${@fmt.d(r.rentedAt)}"></td><td th:text="${@fmt.d(r.dueAt)}"></td><td th:text="${@fmt.d(r.returnedAt)}"></td>
+          <td th:text="${@fmt.m(@fees.accrued(r))}"></td><td><span th:replace="~{fragments :: badge(${r})}"></span></td>
+          <td class="text-end text-nowrap"><th:block th:replace="~{admin/rental-actions :: actions(${r})}"></th:block></td></tr>
+        <tr th:if="${rentals.isEmpty()}"><td colspan="7" class="text-body-secondary">No rentals.</td></tr>
+      </tbody>
+    </table></div>
+    <h2 class="h5 mt-4">Payments ([[${payments.size()}]])</h2>
+    <table class="table table-sm"><tbody>
+      <tr th:each="p : ${payments}"><td th:text="${@fmt.d(p.createdAt)}"></td><td><code th:text="${p.reference}"></code></td><td th:text="${p.kind.label}"></td><td th:text="${p.method.label}"></td><td class="text-end" th:text="${@fmt.m(p.amount)}"></td></tr>
+      <tr th:if="${payments.isEmpty()}"><td class="text-body-secondary">No payments.</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</div></div></div></main>
+</body>
+</html>

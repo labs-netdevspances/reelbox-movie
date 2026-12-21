@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Manage movies', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5"><div class="admin-shell">
+<aside th:replace="~{admin/layout :: sidebar}"></aside>
+<div class="admin-main min-w-0">
+<div class="page-head">
+  <h1>Movies</h1>
+  <a class="btn btn-warning" th:href="@{/admin/movies/new}"><i class="bi bi-plus-lg"></i> Add movie</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6"><input class="form-control" name="q" th:value="${q}" placeholder="Search title or director"></div>
+  <div class="col-sm-3"><select class="form-select" name="status">
+    <option th:each="s : ${ {'all', 'active', 'archived'} }" th:value="${s}" th:selected="${status == s}" th:text="${#strings.capitalize(s)}"></option>
+  </select></div>
+  <div class="col-sm-3"><button class="btn btn-outline-light w-100">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Title</th><th>Year</th><th>Director</th><th>MPAA</th><th>IMDb</th><th>Rate</th><th>Copies (avail.)</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="mv : ${page.content}" th:classappend="${!mv.active} ? 'opacity-50'">
+      <td><div class="d-flex align-items-center gap-3">
+        <div style="width:38px;flex:none"><th:block th:replace="~{fragments :: poster(${mv}, '')}"></th:block></div>
+        <div class="min-w-0"><a class="fw-semibold text-body text-decoration-none" th:href="@{/movies/{id}(id=${mv.id})}" th:text="${mv.title}"></a>
+          <span th:if="${mv.featured}" class="badge text-bg-warning ms-1"><i class="bi bi-stars"></i> Featured</span>
+          <div class="small text-body-secondary" th:text="${mv.genreNames}"></div></div>
+      </div></td>
+      <td th:text="${mv.releaseYear ?: '—'}"></td>
+      <td th:text="${mv.director != null ? mv.director.name : '—'}"></td>
+      <td class="text-nowrap" th:text="${mv.mpaaRating ?: '—'}"></td>
+      <td th:text="${mv.imdbRating ?: '—'}"></td>
+      <td th:text="${@fmt.m(mv.dailyRate)}"></td>
+      <td>[[${mv.totalCopies}]] ([[${mv.availableCopies}]])</td>
+      <td><span class="badge" th:classappend="${mv.active ? 'text-bg-success' : 'text-bg-secondary'}" th:text="${mv.active ? 'Active' : 'Archived'}"></span></td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-light" th:href="@{/admin/movies/{id}/edit(id=${mv.id})}">Edit</a>
+        <form class="d-inline" method="post" th:action="@{/admin/movies/{id}/toggle(id=${mv.id})}"><button class="btn btn-sm btn-outline-secondary" th:text="${mv.active ? 'Archive' : 'Restore'}"></button></form>
+        <form th:if="${currentUser.admin}" class="d-inline" method="post" th:action="@{/admin/movies/{id}/delete(id=${mv.id})}" onsubmit="return confirm('Permanently delete this movie?')">
+          <button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+      </td>
+    </tr>
+    <tr th:if="${!page.hasContent()}"><td colspan="9" class="text-body-secondary">No movies found.</td></tr>
+  </tbody>
+</table></div>
+<nav th:replace="~{fragments :: pagination(${page})}"></nav>
+</div></div></div></main>
+</body>
+</html>

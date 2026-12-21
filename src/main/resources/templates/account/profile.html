@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My profile', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head"><div><div class="eyebrow mb-1">Account</div><h1>My profile</h1></div></div>
+<ul th:replace="~{account/nav :: nav}"></ul>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel text-center py-4">
+      <span class="avatar avatar-lg mb-3" style="background: var(--rb-grad); color:#1b1006; border:0" th:text="${currentUser.initials}"></span>
+      <div class="fs-5 fw-bold" th:text="${currentUser.fullName}"></div>
+      <div class="small text-body-secondary mb-3">[[${currentUser.email}]] · member since [[${@fmt.mon(currentUser.createdAt)}]]</div>
+      <div class="row g-2 text-start">
+        <div class="col-6" th:each="s : ${stats}"><div class="p-3 rounded-3" style="background: var(--rb-surface-2)">
+          <div class="small text-body-secondary" th:text="${s.key}"></div><div class="fs-5 fw-bold" th:text="${s.value}"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel p-4">
+      <h2 class="h5 mb-3">Personal details</h2>
+      <form method="post" th:action="@{/account/profile}" th:object="${form}" novalidate>
+        <div class="row g-2">
+          <div th:replace="~{fragments :: field('firstName', 'First name', 'text', 'col-sm-6')}"></div>
+          <div th:replace="~{fragments :: field('lastName', 'Last name', 'text', 'col-sm-6')}"></div>
+        </div>
+        <div th:replace="~{fragments :: field('phone', 'Phone', 'tel', '')}"></div>
+        <div th:replace="~{fragments :: field('address', 'Address', 'text', '')}"></div>
+        <button class="btn btn-warning">Save changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+</div></main>
+</body>
+</html>

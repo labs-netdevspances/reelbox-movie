@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${movie.title}, ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1">
+<section class="backdrop" th:style="'--bg: url(\'' + ${movie.posterUrl ?: ''} + '\')'">
+  <div class="container detail-hero">
+    <nav class="small mb-4"><a class="text-body-secondary text-decoration-none" th:href="@{/movies}"><i class="bi bi-arrow-left"></i> Back to movies</a></nav>
+    <div class="row g-4 g-lg-5">
+      <div class="col-6 col-md-4 col-lg-3 mx-auto mx-md-0"><th:block th:replace="~{fragments :: poster(${movie}, 'detail-poster')}"></th:block></div>
+
+      <div class="col-md-8 col-lg-6">
+        <span th:unless="${movie.active}" class="badge text-bg-danger mb-2">Archived</span>
+        <h1 class="detail-title mb-2" th:text="${movie.title}"></h1>
+        <p class="fs-5 fst-italic text-body-secondary mb-3" th:if="${movie.tagline != null}">“[[${movie.tagline}]]”</p>
+        <div class="meta-row mb-4">
+          <span th:if="${movie.releaseYear != null}" th:text="${movie.releaseYear}"></span>
+          <th:block th:if="${movie.runtimeLabel != null}"><span class="sep"></span><span th:text="${movie.runtimeLabel}"></span></th:block>
+          <th:block th:if="${movie.mpaaRating != null}"><span class="sep"></span><span class="chip chip-outline" th:text="${movie.mpaaRating}"></span></th:block>
+          <th:block th:if="${movie.language != null}"><span class="sep"></span><span th:text="${movie.language}"></span></th:block>
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 mb-4">
+          <div class="rating-block" th:if="${movie.imdbRating != null}"><span class="chip chip-imdb">IMDb</span><div><div class="big">[[${movie.imdbRating}]]<span class="fs-6 text-body-secondary fw-semibold">/10</span></div></div></div>
+          <div class="rating-block">
+            <div><div class="lbl">Customer rating</div><div><th:block th:replace="~{fragments :: stars(${movie.averageRatingRounded})}"></th:block>
+              <span th:if="${movie.reviewCount > 0}" class="small text-body-secondary ms-1">[[${movie.averageRatingRounded}]] · [[${@fmt.n(movie.reviewCount, 'review')}]]</span></div></div>
+          </div>
+        </div>
+
+        <p class="fs-6 mb-4 text-soft" style="line-height:1.7" th:text="${movie.description ?: 'No description yet.'}"></p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a th:each="g : ${movie.genres}" class="chip" th:href="@{/movies(genre=${g.id})}" th:text="${g.name}"></a>
+        </div>
+
+        <div class="fact-grid">
+          <div class="fact"><div class="k">Director</div><div class="v">
+            <a th:if="${movie.director != null}" th:href="@{/directors/{id}(id=${movie.director.id})}" th:text="${movie.director.name}"></a>
+            <th:block th:if="${movie.director == null}">—</th:block></div></div>
+          <div class="fact"><div class="k">Released</div><div class="v" th:text="${movie.releaseDate != null ? @fmt.d(movie.releaseDate) : (movie.releaseYear ?: '—')}"></div></div>
+          <div class="fact"><div class="k">Country</div><div class="v" th:text="${movie.country ?: '—'}"></div></div>
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="glass rent-card">
+          <div class="d-flex align-items-baseline gap-1"><span class="price-tag" th:text="${@fmt.m(movie.dailyRate)}"></span><span class="text-body-secondary">/ day</span></div>
+          <div class="d-flex justify-content-between small mt-2 mb-1">
+            <span class="fw-semibold" th:classappend="${movie.availableCopies > 0 ? 'text-success' : 'text-body-secondary'}">
+              <th:block th:if="${movie.availableCopies > 0}"><i class="bi bi-check-circle-fill"></i> In stock</th:block>
+              <th:block th:unless="${movie.availableCopies > 0}"><i class="bi bi-clock"></i> All rented out</th:block>
+            </span>
+            <span class="text-body-secondary">[[${movie.availableCopies}]]/[[${movie.totalCopies}]] copies</span>
+          </div>
+          <div class="stock-bar mb-4"><span th:style="'width: ' + ${movie.stockPercent} + '%'"></span></div>
+
+          <th:block th:if="${myRental != null}">
+            <div class="alert alert-info small py-2 mb-3"><i class="bi bi-collection-play"></i> You're renting this. Due [[${@fmt.d(myRental.dueAt)}]].</div>
+            <a class="btn btn-outline-light w-100" th:href="@{/rentals}">Go to my rentals</a>
+          </th:block>
+          <form th:if="${myRental == null and movie.available}" th:action="@{/rentals/checkout/{id}(id=${movie.id})}" method="get">
+            <label class="form-label" for="days">Rental period</label>
+            <select class="form-select mb-3" name="days" id="days">
+              <option th:each="d : ${#numbers.sequence(1, cfg.maxDays)}" th:value="${d}" th:selected="${d == cfg.defaultDays}"
+                      th:text="${@fmt.n(d, 'day')} + ' · ' + ${@fmt.m(movie.dailyRate * d)}"></option>
+            </select>
+            <button class="btn btn-warning btn-lg w-100"><i class="bi bi-play-fill"></i> Rent now</button>
+          </form>
+          <button th:if="${myRental == null and !movie.available}" class="btn btn-warning btn-lg w-100" disabled>Currently unavailable</button>
+
+          <form th:if="${currentUser != null}" method="post" th:action="@{/movies/{id}/wishlist(id=${movie.id})}" class="mt-2">
+            <button th:if="${inWishlist}" class="btn btn-outline-warning w-100"><i class="bi bi-heart-fill"></i> Saved to wishlist</button>
+            <button th:unless="${inWishlist}" class="btn btn-outline-light w-100"><i class="bi bi-heart"></i> Add to wishlist</button>
+          </form>
+          <p th:if="${currentUser == null}" class="small text-body-secondary text-center mt-3 mb-0"><a th:href="@{/auth/login(next=${path})}">Log in</a> to rent or save this movie.</p>
+          <a th:if="${currentUser != null and currentUser.staff}" class="btn btn-sm btn-link w-100 mt-2 text-body-secondary" th:href="@{/admin/movies/{id}/edit(id=${movie.id})}"><i class="bi bi-pencil"></i> Edit in admin</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container pb-5">
+  <th:block th:if="${!movie.cast.isEmpty()}">
+  <div class="section-title mt-2"><h2>Cast</h2></div>
+  <div class="scroller" data-scroller>
+    <div class="scroller-track cast-track">
+      <a th:each="c : ${movie.cast}" class="cast-card" th:href="@{/actors/{id}(id=${c.actor.id})}">
+        <th:block th:replace="~{fragments :: avatar(${c.actor}, '')}"></th:block>
+        <div class="name" th:text="${c.actor.name}"></div>
+        <div class="role" th:if="${c.characterName != null}" th:text="${c.characterName}"></div>
+      </a>
+    </div>
+  </div>
+  </th:block>
+
+  <div class="section-title" id="reviews"><h2>Reviews</h2></div>
+  <section class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel text-center">
+        <div class="display-5 fw-bold" th:text="${movie.averageRatingRounded ?: '–'}"></div>
+        <div class="fs-5"><th:block th:replace="~{fragments :: stars(${movie.averageRatingRounded})}"></th:block></div>
+        <div class="small text-body-secondary mt-1" th:text="${@fmt.n(reviews.size(), 'review')}"></div>
+      </div>
+      <form th:if="${currentUser != null and hasRented}" method="post" th:action="@{/movies/{id}/review(id=${movie.id})}" class="panel mt-3">
+        <div class="fw-bold mb-2" th:text="${myReview != null ? 'Update your review' : 'Write a review'}"></div>
+        <select name="rating" class="form-select mb-2" aria-label="Rating">
+          <option th:each="s : ${#numbers.sequence(5, 1, -1)}" th:value="${s}" th:selected="${myReview != null and myReview.rating == s}"
+                  th:text="${'★★★★★'.substring(0, s)} + ' ' + ${@fmt.n(s, 'star')}"></option>
+        </select>
+        <textarea name="comment" class="form-control mb-2" rows="3" maxlength="2000" placeholder="What did you think?" th:text="${myReview?.comment}"></textarea>
+        <button class="btn btn-warning w-100" th:text="${myReview != null ? 'Update' : 'Post review'}"></button>
+      </form>
+      <p th:if="${currentUser != null and !hasRented}" class="small text-body-secondary mt-3">Rent this movie to leave a review.</p>
+    </div>
+    <div class="col-lg-8">
+      <div class="panel">
+        <div th:each="r : ${reviews}" class="review">
+          <span class="avatar avatar-sm" th:text="${r.user.initials}"></span>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div><strong>[[${r.user.firstName}]] [[${#strings.substring(r.user.lastName, 0, 1)}]].</strong> <span class="small text-body-secondary ms-1" th:text="${@fmt.d(r.createdAt)}"></span>
+                <div><th:block th:replace="~{fragments :: stars(${r.rating})}"></th:block></div></div>
+              <form th:if="${currentUser != null and (r.user.id == currentUser.id or currentUser.staff)}" method="post" th:action="@{/reviews/{id}/delete(id=${r.id})}">
+                <button class="btn btn-sm btn-link text-danger p-0" aria-label="Delete review"><i class="bi bi-trash"></i></button></form>
+            </div>
+            <p th:if="${r.comment != null}" class="mb-0 mt-2 text-soft" th:text="${r.comment}"></p>
+          </div>
+        </div>
+        <div th:if="${reviews.isEmpty()}" class="empty-state py-4"><i class="bi bi-chat-square-heart"></i>No reviews yet. Be the first after you watch it.</div>
+      </div>
+    </div>
+  </section>
+
+  <th:block th:replace="~{fragments :: row('You might also like', ${related}, null)}"></th:block>
+</div>
+</main>
+</body>
+</html>

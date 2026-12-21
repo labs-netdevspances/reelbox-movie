@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Rentals', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5"><div class="admin-shell">
+<aside th:replace="~{admin/layout :: sidebar}"></aside>
+<div class="admin-main min-w-0">
+<div class="page-head"><h1>Rentals</h1></div>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item" th:each="s : ${ {{'active','Active'}, {'overdue','Overdue'}, {'unpaid','Unpaid fees'}, {'returned','Returned'}, {'all','All'}} }">
+    <a class="nav-link" th:classappend="${status == s[0]} ? 'active'" th:href="@{/admin/rentals(status=${s[0]}, q=${q.isEmpty() ? null : q})}" th:text="${s[1]}"></a></li>
+</ul>
+<form class="d-flex gap-2 mb-3" method="get"><input type="hidden" name="status" th:value="${status}"><input class="form-control" name="q" th:value="${q}" placeholder="Movie title or customer"><button class="btn btn-outline-light">Search</button></form>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>#</th><th>Movie</th><th>Customer</th><th>Rented</th><th>Due</th><th>Returned</th><th>Fee</th><th>Late fee</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${page.content}">
+      <td th:text="${r.id}"></td><td th:text="${r.movie.title}"></td>
+      <td><a th:href="@{/admin/users/{id}(id=${r.user.id})}" th:text="${r.user.fullName}"></a></td>
+      <td th:text="${@fmt.d(r.rentedAt)}"></td><td th:text="${@fmt.d(r.dueAt)}"></td><td th:text="${@fmt.d(r.returnedAt)}"></td>
+      <td th:text="${@fmt.m(r.rentalFee)}"></td><td th:text="${@fmt.m(@fees.accrued(r))}"></td>
+      <td><span th:replace="~{fragments :: badge(${r})}"></span></td>
+      <td class="text-end text-nowrap"><th:block th:replace="~{admin/rental-actions :: actions(${r})}"></th:block></td>
+    </tr>
+    <tr th:if="${!page.hasContent()}"><td colspan="10" class="text-body-secondary">No rentals.</td></tr>
+  </tbody>
+</table></div>
+<nav th:replace="~{fragments :: pagination(${page})}"></nav>
+</div></div></div></main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Error ' + ${status}, ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="empty-state py-5">
+  <div class="display-1 fw-bold text-gradient mb-2" th:text="${status}">500</div>
+  <p class="fs-4 fw-semibold text-body mb-1"
+     th:text="${status == 404 ? 'This page left the theater.' : (status == 403 ? 'Staff only beyond this point.' : 'Something went wrong on our side.')}"></p>
+  <p class="mb-4"
+     th:text="${status == 404 ? 'We couldn''t find what you were looking for.' : (status == 403 ? 'You don''t have permission to view this page.' : 'Please try again in a moment.')}"></p>
+  <a th:href="@{/}" class="btn btn-warning">Back to home</a>
+</div>
+</div></main>
+</body>
+</html>

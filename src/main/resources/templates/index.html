@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Home', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1">
+<section class="backdrop" th:if="${spotlight != null}">
+  <div class="container hero">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="eyebrow mb-3">Now showing · tonight's pick</div>
+        <h1 class="hero-title mb-3" th:text="${spotlight.title}"></h1>
+        <div class="meta-row mb-3">
+          <span class="chip chip-imdb" th:if="${spotlight.imdbRating != null}">IMDb [[${spotlight.imdbRating}]]</span>
+          <span th:text="${spotlight.releaseYear}"></span>
+          <th:block th:if="${spotlight.runtimeLabel != null}"><span class="sep"></span><span th:text="${spotlight.runtimeLabel}"></span></th:block>
+          <th:block th:if="${spotlight.mpaaRating != null}"><span class="sep"></span><span th:text="${spotlight.mpaaRating}"></span></th:block>
+          <span class="sep"></span><span th:text="${spotlight.genreNames}"></span>
+        </div>
+        <p class="fs-4 fst-italic mb-2" style="font-family: var(--rb-display)" th:if="${spotlight.tagline != null}">“[[${spotlight.tagline}]]”</p>
+        <p class="fs-6 col-xl-10 mb-4 text-soft" th:text="${spotlight.description}"></p>
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          <a class="btn btn-warning btn-lg" th:href="@{/rentals/checkout/{id}(id=${spotlight.id})}"><i class="bi bi-ticket-perforated"></i> Rent for [[${@fmt.m(spotlight.dailyRate)}]]/day</a>
+          <a class="btn btn-outline-light btn-lg" th:href="@{/movies/{id}(id=${spotlight.id})}">More info</a>
+        </div>
+        <form class="nav-search hero-search" th:action="@{/movies}" method="get" role="search">
+          <i class="bi bi-search"></i>
+          <input class="form-control" name="q" placeholder="Find a movie, actor or director…" aria-label="Search the catalog">
+        </form>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <a class="marquee-frame" th:href="@{/movies/{id}(id=${spotlight.id})}">
+          <span class="marquee-sign">★ Feature presentation ★</span>
+          <th:block th:replace="~{fragments :: poster(${spotlight}, 'hero-poster')}"></th:block>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- genre ticker: the list is repeated so the scroll loops seamlessly -->
+<div class="ticker" aria-label="Browse by genre">
+  <div class="ticker-track">
+    <th:block th:each="pass : ${ {1, 2} }">
+      <a th:each="g : ${genres}" th:href="@{/movies(genre=${g.id})}" th:text="${g.name}" th:attr="aria-hidden=${pass == 2 ? 'true' : null},tabindex=${pass == 2 ? '-1' : null}"></a>
+    </th:block>
+  </div>
+</div>
+
+<div class="container pb-4">
+  <th:block th:replace="~{fragments :: row('Top rated', ${topRated}, '/movies?sort=score')}"></th:block>
+  <th:block th:replace="~{fragments :: row('Trending now', ${popular}, '/movies?sort=popular')}"></th:block>
+  <th:block th:replace="~{fragments :: row('New releases', ${newReleases}, '/movies?sort=newest')}"></th:block>
+
+  <section class="panel mt-5 p-4 p-lg-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <div class="eyebrow mb-2">How it works</div>
+        <h2 class="h2 mb-2">Movie night in three steps</h2>
+        <p class="text-body-secondary mb-0">No subscription. Pay only for what you watch.</p>
+      </div>
+      <div class="col-lg-8">
+        <div class="steps">
+          <div class="step"><span class="step-icon"><i class="bi bi-search-heart"></i></span><div><div class="fw-bold">Pick a movie</div><div class="small text-body-secondary">Browse by genre, actor or rating.</div></div></div>
+          <div class="step"><span class="step-icon"><i class="bi bi-calendar2-check"></i></span><div><div class="fw-bold">Rent 1–[[${cfg.maxDays}]] days</div><div class="small text-body-secondary">Pay per day, upfront. No subscription.</div></div></div>
+          <div class="step"><span class="step-icon"><i class="bi bi-arrow-return-left"></i></span><div><div class="fw-bold">Return anytime</div><div class="small text-body-secondary">One click from My rentals.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+</body>
+</html>

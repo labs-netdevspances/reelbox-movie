@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Browse movies', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head">
+  <div>
+    <div class="eyebrow mb-1">Catalog</div>
+    <h1 th:text="${filter.q.isEmpty() ? 'Browse movies' : 'Results for “' + filter.q + '”'}"></h1>
+  </div>
+  <form class="d-flex align-items-center gap-2" method="get">
+    <th:block th:each="e : ${query}"><input th:if="${e.key != 'sort' and e.key != 'page'}" type="hidden" th:name="${e.key}" th:value="${e.value}"></th:block>
+    <label class="small text-body-secondary text-nowrap" for="sort">Sort by</label>
+    <select class="form-select form-select-sm" id="sort" name="sort" onchange="this.form.submit()">
+      <option th:each="s : ${sorts}" th:value="${s.key}" th:selected="${filter.sort == s.key}" th:text="${s.value}"></option>
+    </select>
+  </form>
+</div>
+
+<div class="chip-row mb-4">
+  <a class="chip" th:classappend="${filter.genre == null} ? 'active'" th:href="${@url.with(path, query, 'genre', null)}">All genres</a>
+  <a th:each="g : ${genres}" class="chip" th:classappend="${filter.genre == g.id} ? 'active'" th:href="${@url.with(path, query, 'genre', g.id)}" th:text="${g.name}"></a>
+</div>
+
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <form class="panel filter-panel" method="get">
+      <input type="hidden" name="sort" th:value="${filter.sort}">
+      <input th:if="${filter.genre != null}" type="hidden" name="genre" th:value="${filter.genre}">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-bold"><i class="bi bi-sliders me-1"></i> Filters</span>
+        <a class="small" th:href="@{/movies}">Reset</a>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="f-q">Keyword</label>
+        <input class="form-control" id="f-q" name="q" th:value="${filter.q}" placeholder="Title, actor, director">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="f-year">Release year</label>
+        <select class="form-select" id="f-year" name="year">
+          <option value="">Any year</option>
+          <option th:each="y : ${years}" th:value="${y}" th:selected="${filter.year == y}" th:text="${y}"></option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="f-mpaa">Age rating</label>
+        <select class="form-select" id="f-mpaa" name="mpaa">
+          <option value="">Any</option>
+          <option th:each="r : ${ratings}" th:value="${r}" th:selected="${filter.mpaa == r}" th:text="${r}"></option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="f-score">IMDb score</label>
+        <select class="form-select" id="f-score" name="min_score">
+          <option value="">Any score</option>
+          <option th:each="s : ${scores}" th:value="${s}" th:selected="${filter.minScore == s}" th:text="${s} + '+'"></option>
+        </select>
+      </div>
+      <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" role="switch" name="available" value="1" id="avail" th:checked="${filter.available}">
+        <label class="form-check-label" for="avail">Available now</label>
+      </div>
+      <button class="btn btn-warning w-100">Apply filters</button>
+    </form>
+  </aside>
+  <div class="col-lg-9">
+    <div class="toolbar">
+      <span class="text-body-secondary" th:text="${@fmt.n(page.totalElements, 'movie')}"></span>
+      <div class="d-flex flex-wrap gap-2">
+        <a th:if="${!filter.q.isEmpty()}" class="chip" th:href="${@url.with(path, query, 'q', null)}">“[[${filter.q}]]” <i class="bi bi-x"></i></a>
+        <a th:if="${filter.year != null}" class="chip" th:href="${@url.with(path, query, 'year', null)}">[[${filter.year}]] <i class="bi bi-x"></i></a>
+        <a th:if="${filter.mpaa != null and !filter.mpaa.isEmpty()}" class="chip" th:href="${@url.with(path, query, 'mpaa', null)}">[[${filter.mpaa}]] <i class="bi bi-x"></i></a>
+        <a th:if="${filter.minScore != null}" class="chip" th:href="${@url.with(path, query, 'min_score', null)}">IMDb [[${filter.minScore}]]+ <i class="bi bi-x"></i></a>
+        <a th:if="${filter.available}" class="chip" th:href="${@url.with(path, query, 'available', null)}">Available now <i class="bi bi-x"></i></a>
+      </div>
+    </div>
+    <th:block th:if="${page.hasContent()}">
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-xl-4 g-4">
+        <div class="col" th:each="m : ${page.content}"><a th:replace="~{fragments :: movieCard(${m})}"></a></div>
+      </div>
+      <nav th:replace="~{fragments :: pagination(${page})}"></nav>
+    </th:block>
+    <div th:unless="${page.hasContent()}" class="empty-state panel"><i class="bi bi-camera-reels"></i><p class="fs-5 fw-semibold text-body mb-1">No movies match</p><p>Try removing a filter or searching for something else.</p>
+      <a class="btn btn-outline-light" th:href="@{/movies}">Clear all filters</a></div>
+  </div>
+</div>
+</div></main>
+</body>
+</html>

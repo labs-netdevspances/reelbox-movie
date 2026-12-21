@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar" class="admin-sidebar">
+  <nav class="nav flex-column gap-1">
+    <div class="group">Overview</div>
+    <a class="nav-link" th:classappend="${path == '/admin' ? 'active' : ''}" th:href="@{/admin}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+    <a class="nav-link" th:classappend="${@url.active(path, '/admin/rentals')}" th:href="@{/admin/rentals}"><i class="bi bi-arrow-left-right"></i> Rentals</a>
+    <div class="group">Catalog</div>
+    <a class="nav-link" th:classappend="${@url.active(path, '/admin/movies')}" th:href="@{/admin/movies}"><i class="bi bi-film"></i> Movies</a>
+    <div class="group">Community</div>
+    <a class="nav-link" th:classappend="${@url.active(path, '/admin/users')}" th:href="@{/admin/users}"><i class="bi bi-people"></i> Users</a>
+  </nav>
+</aside>
+</body>
+</html>

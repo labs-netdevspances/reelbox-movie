@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My rentals', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head">
+  <div><div class="eyebrow mb-1">Your library</div><h1>My rentals</h1></div>
+  <span class="chip"><i class="bi bi-collection-play"></i> [[${active.size()}]] of [[${cfg.maxActive}]] rental slots used</span>
+</div>
+
+<div th:if="${balance.signum() > 0}" class="alert alert-warning d-flex align-items-center gap-3 mb-4"><i class="bi bi-exclamation-triangle-fill fs-4"></i>
+  <div>You have <strong th:text="${@fmt.m(balance)}"></strong> in unpaid late fees. Settle them below to keep renting.</div></div>
+
+<h2 class="h5 mb-3">Watching now</h2>
+<div th:if="${!active.isEmpty()}" class="row g-3 mb-5">
+  <div class="col-md-6 col-xl-4" th:each="r : ${active}" th:with="overdue=${@fees.isOverdue(r)}">
+    <div class="panel rental-card h-100">
+      <a class="thumb" th:href="@{/movies/{id}(id=${r.movie.id})}"><th:block th:replace="~{fragments :: poster(${r.movie}, '')}"></th:block></a>
+      <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <div class="d-flex justify-content-between gap-2">
+          <a class="fw-bold text-body text-decoration-none text-truncate" th:href="@{/movies/{id}(id=${r.movie.id})}" th:text="${r.movie.title}"></a>
+          <span th:replace="~{fragments :: badge(${r})}"></span>
+        </div>
+        <div class="small text-body-secondary mb-2">Rented [[${@fmt.d(r.rentedAt)}]]</div>
+        <div class="progress progress-thin mb-1" th:classappend="${overdue} ? 'danger'" role="progressbar" th:attr="aria-valuenow=${@fees.progress(r)}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" th:style="'width: ' + ${@fees.progress(r)} + '%'"></div></div>
+        <div class="small mb-3" th:classappend="${overdue} ? 'text-danger fw-semibold'" th:text="${@fees.dueLabel(r)}"></div>
+        <form class="mt-auto" method="post" th:action="@{/rentals/{id}/return(id=${r.id})}" th:attr="data-title=${r.movie.title}"
+              onsubmit="return confirm('Return ' + this.dataset.title + ' now?')">
+          <button class="btn btn-sm btn-outline-warning w-100"><i class="bi bi-arrow-return-left"></i> Return movie</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div th:if="${active.isEmpty()}" class="panel empty-state mb-5"><i class="bi bi-film"></i><p class="fs-5 fw-semibold text-body mb-1">Nothing rented right now</p><p>Find something great to watch tonight.</p>
+  <a class="btn btn-warning" th:href="@{/movies}">Browse movies</a></div>
+
+<h2 class="h5 mb-3">History</h2>
+<div th:if="${!history.isEmpty()}" class="table-card"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Movie</th><th>Rented</th><th>Returned</th><th>Days</th><th>Rental</th><th>Late fee</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${history}">
+      <td><a class="fw-semibold text-body text-decoration-none" th:href="@{/movies/{id}(id=${r.movie.id})}" th:text="${r.movie.title}"></a></td>
+      <td th:text="${@fmt.d(r.rentedAt)}"></td><td th:text="${@fmt.d(r.returnedAt)}"></td><td th:text="${r.rentalDays}"></td>
+      <td th:text="${@fmt.m(r.rentalFee)}"></td><td th:text="${r.lateFee.signum() > 0 ? @fmt.m(r.lateFee) : '—'}"></td>
+      <td><span th:replace="~{fragments :: badge(${r})}"></span></td>
+      <td class="text-end text-nowrap">
+        <a th:if="${r.feeOutstanding}" class="btn btn-sm btn-warning" th:href="@{/rentals/{id}/pay(id=${r.id})}">Pay [[${@fmt.m(r.lateFee)}]]</a>
+        <a th:unless="${r.feeOutstanding}" class="btn btn-sm btn-outline-light" th:href="@{/movies/{id}(id=${r.movie.id})} + '#reviews'"><i class="bi bi-star"></i> Review</a>
+      </td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p th:if="${history.isEmpty()}" class="text-body-secondary">No past rentals yet.</p>
+</div></main>
+</body>
+</html>

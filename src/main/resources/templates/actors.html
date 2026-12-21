@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Actors', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head">
+  <div><div class="eyebrow mb-1">People</div><h1>Actors</h1></div>
+  <form class="nav-search" role="search" method="get"><i class="bi bi-search"></i><input class="form-control" name="q" th:value="${q}" placeholder="Search actors" aria-label="Search actors"></form>
+</div>
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-4">
+  <div class="col" th:each="a : ${page.content}">
+    <a class="cast-card d-block panel h-100 py-4" th:href="@{/actors/{id}(id=${a.id})}">
+      <th:block th:replace="~{fragments :: avatar(${a}, '')}"></th:block>
+      <div class="name" th:text="${a.name}"></div>
+      <div class="role" th:text="${@fmt.n(a.creditCount, 'movie')}"></div>
+    </a>
+  </div>
+  <div th:unless="${page.hasContent()}" class="empty-state w-100"><i class="bi bi-person-video2"></i>No actors found.</div>
+</div>
+<nav th:replace="~{fragments :: pagination(${page})}"></nav>
+</div></main>
+</body>
+</html>

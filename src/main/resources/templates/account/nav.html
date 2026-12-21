@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<ul th:fragment="nav" class="nav nav-pills mb-4">
+  <li class="nav-item"><a class="nav-link" th:classappend="${@url.active(path, '/account/profile')}" th:href="@{/account/profile}"><i class="bi bi-person"></i> Profile</a></li>
+  <li class="nav-item"><a class="nav-link" th:classappend="${@url.active(path, '/account/payments')}" th:href="@{/account/payments}"><i class="bi bi-receipt"></i> Payments</a></li>
+  <li class="nav-item"><a class="nav-link" th:classappend="${@url.active(path, '/account/password')}" th:href="@{/account/password}"><i class="bi bi-shield-lock"></i> Password</a></li>
+</ul>
+</body>
+</html>

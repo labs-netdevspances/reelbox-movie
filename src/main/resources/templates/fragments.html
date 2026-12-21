@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Poster image, or a coloured placeholder for a movie without one -->
+<th:block th:fragment="poster(movie, cls)">
+  <img th:if="${movie.posterUrl}" th:src="@{${movie.posterUrl}}" th:alt="${movie.title} + ' poster'" th:class="'poster ' + ${cls}" loading="lazy">
+  <div th:unless="${movie.posterUrl}" th:class="'poster poster-placeholder ' + ${cls}" th:style="'--h: ' + ${movie.posterHue}"
+       role="img" th:attr="aria-label=${movie.title}"><i class="bi bi-film"></i><span th:text="${movie.title}"></span></div>
+</th:block>
+
+<!-- 0 to 5 stars with halves -->
+<th:block th:fragment="stars(value)">
+  <span th:if="${value == null}" class="text-body-secondary small">No ratings yet</span>
+  <span th:unless="${value == null}" class="text-warning" th:title="${value} + ' / 5'" th:attr="aria-label=${value} + ' out of 5 stars'"><i
+     th:each="i : ${#numbers.sequence(1, 5)}" th:class="'bi ' + (${value >= i} ? 'bi-star-fill' : (${value >= i - 0.5} ? 'bi-star-half' : 'bi-star'))"></i></span>
+</th:block>
+
+<a th:fragment="movieCard(movie)" class="movie-card" th:classappend="${movie.availableCopies > 0 ? '' : 'unavailable'}"
+   th:href="@{/movies/{id}(id=${movie.id})}">
+  <div class="poster-wrap">
+    <th:block th:replace="~{fragments :: poster(${movie}, '')}"></th:block>
+    <div class="overlay">
+      <span class="score" th:if="${movie.imdbRating != null}"><i class="bi bi-star-fill"></i>[[${movie.imdbRating}]]</span><span th:unless="${movie.imdbRating != null}"></span>
+      <span class="cta">View details <i class="bi bi-arrow-right"></i></span>
+    </div>
+    <span class="sold-out" th:if="${movie.availableCopies == 0}">Rented out</span>
+  </div>
+  <div class="meta">
+    <div class="title" th:text="${movie.title}"></div>
+    <div class="sub">
+      <span>[[${movie.releaseYear}]]<th:block th:if="${movie.firstGenre != null}"> · [[${movie.firstGenre}]]</th:block></span>
+      <span class="price" th:text="${@fmt.m(movie.dailyRate)}"></span>
+    </div>
+  </div>
+</a>
+
+<!-- A titled, horizontally scrolling row of movie cards -->
+<th:block th:fragment="row(title, movies, link)">
+  <th:block th:if="${movies != null and !movies.isEmpty()}">
+  <div class="section-title"><h2 th:text="${title}"></h2><a th:if="${link != null}" th:href="@{${link}}">See all <i class="bi bi-chevron-right"></i></a></div>
+  <div class="scroller" data-scroller>
+    <button class="btn btn-icon scroller-btn prev" type="button" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+    <div class="scroller-track">
+      <div th:each="m : ${movies}"><a th:replace="~{fragments :: movieCard(${m})}"></a></div>
+    </div>
+    <button class="btn btn-icon scroller-btn next" type="button" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+  </div>
+  </th:block>
+</th:block>
+
+<th:block th:fragment="avatar(p, cls)">
+  <img th:if="${p.photoUrl}" th:src="${p.photoUrl}" th:class="'avatar ' + ${cls}" th:alt="${p.name}">
+  <span th:unless="${p.photoUrl}" th:class="'avatar ' + ${cls}" aria-hidden="true" th:text="${p.initials}"></span>
+</th:block>
+
+<span th:fragment="badge(r)" class="badge" th:classappend="'text-bg-' + ${@fees.badge(r)}" th:text="${@fees.status(r)}"></span>
+
+<!-- Page links that keep the current filters -->
+<nav th:fragment="pagination(page)" class="mt-5" aria-label="Pagination" th:if="${page.totalPages > 1}">
+  <ul class="pagination justify-content-center flex-wrap">
+    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+      <a class="page-link" th:href="${@url.with(path, query, 'page', page.number)}" aria-label="Previous"><i class="bi bi-chevron-left"></i></a></li>
+    <th:block th:each="n : ${@url.pages(page)}">
+      <li th:if="${n != null}" class="page-item" th:classappend="${n == page.number + 1} ? 'active'">
+        <a class="page-link" th:href="${@url.with(path, query, 'page', n)}" th:text="${n}"></a></li>
+      <li th:if="${n == null}" class="page-item disabled"><span class="page-link">…</span></li>
+    </th:block>
+    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+      <a class="page-link" th:href="${@url.with(path, query, 'page', page.number + 2)}" aria-label="Next"><i class="bi bi-chevron-right"></i></a></li>
+  </ul>
+</nav>
+
+<!-- Payment method radio buttons -->
+<div th:fragment="methods" class="mb-3">
+  <label class="form-label">Payment method</label>
+  <div th:each="pm, it : ${methods}" class="form-check">
+    <input class="form-check-input" type="radio" name="method" th:id="'pm-' + ${pm}" th:value="${pm}" th:checked="${it.first}">
+    <label class="form-check-label" th:for="'pm-' + ${pm}" th:text="${pm.label}"></label>
+  </div>
+</div>
+
+<!-- Bootstrap-styled input bound to the "form" object -->
+<div th:fragment="field(name, label, type, cls)" th:class="'mb-3 ' + ${cls}">
+  <label class="form-label" th:for="${name}" th:text="${label}"></label>
+  <input th:type="${type}" class="form-control" th:field="*{__${name}__}" th:errorclass="is-invalid">
+  <div class="invalid-feedback" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}"></div>
+</div>
+
+</body>
+</html>

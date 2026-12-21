@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Payment history', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5">
+<div class="page-head"><div><div class="eyebrow mb-1">Account</div><h1>Payment history</h1></div>
+  <div th:if="${!payments.isEmpty()}" class="text-end"><div class="small text-body-secondary">Total spent</div><div class="fs-4 fw-bold" th:text="${@fmt.m(total)}"></div></div></div>
+<ul th:replace="~{account/nav :: nav}"></ul>
+<div th:if="${!payments.isEmpty()}" class="table-card"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Date</th><th>Reference</th><th>Movie</th><th>Type</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+  <tbody><tr th:each="p : ${payments}">
+    <td th:text="${@fmt.d(p.createdAt)}"></td><td><code class="text-body-secondary" th:text="${p.reference}"></code></td>
+    <td class="fw-semibold" th:text="${p.rental.movie.title}"></td>
+    <td><span class="badge" th:classappend="${p.kind.name() == 'RENTAL' ? 'text-bg-secondary' : 'text-bg-warning'}" th:text="${p.kind.label}"></span></td>
+    <td th:text="${p.method.label}"></td><td class="text-end fw-semibold" th:text="${@fmt.m(p.amount)}"></td>
+  </tr></tbody>
+</table></div></div>
+<div th:if="${payments.isEmpty()}" class="panel empty-state"><i class="bi bi-receipt"></i>No payments yet.</div>
+</div></main>
+</body>
+</html>

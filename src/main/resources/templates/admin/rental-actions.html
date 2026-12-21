@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="actions(r)">
+  <form th:if="${!r.returned}" class="d-inline" method="post" th:action="@{/admin/rentals/{id}/return(id=${r.id})}"><button class="btn btn-sm btn-outline-warning">Check in</button></form>
+  <form th:if="${r.feeOutstanding and currentUser.admin}" class="d-inline" method="post" th:action="@{/admin/rentals/{id}/waive(id=${r.id})}"
+        onsubmit="return confirm('Waive this late fee?')"><button class="btn btn-sm btn-outline-secondary">Waive fee</button></form>
+</th:block>
+</body>
+</html>

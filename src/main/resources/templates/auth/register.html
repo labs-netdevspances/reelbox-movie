@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Sign up', ~{::main}, ~{})}">
+<body>
+<main class="flex-grow-1">
+<div class="auth-wrap">
+  <div th:replace="~{auth/art :: art}"></div>
+  <div class="auth-form"><div class="inner">
+    <h1 class="h2 mb-1">Create your account</h1>
+    <p class="text-body-secondary mb-4">It's free. You only pay when you rent.</p>
+    <form th:action="@{/auth/register}" th:object="${form}" method="post" novalidate>
+      <div class="row g-2">
+        <div th:replace="~{fragments :: field('firstName', 'First name', 'text', 'col-sm-6')}"></div>
+        <div th:replace="~{fragments :: field('lastName', 'Last name', 'text', 'col-sm-6')}"></div>
+      </div>
+      <div th:replace="~{fragments :: field('email', 'Email', 'email', '')}"></div>
+      <div th:replace="~{fragments :: field('phone', 'Phone (optional)', 'tel', '')}"></div>
+      <div class="row g-2">
+        <div class="mb-3 col-sm-6"><label class="form-label" for="password">Password</label>
+          <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{password}"></div></div>
+        <div class="mb-3 col-sm-6"><label class="form-label" for="confirm">Confirm password</label>
+          <input type="password" class="form-control" id="confirm" name="confirm" autocomplete="new-password" th:classappend="${#fields.hasErrors('confirm')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{confirm}"></div></div>
+      </div>
+      <button class="btn btn-warning btn-lg w-100">Create account</button>
+    </form>
+    <p class="mt-4 mb-0 text-center text-body-secondary">Already have an account? <a th:href="@{/auth/login}">Log in</a></p>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

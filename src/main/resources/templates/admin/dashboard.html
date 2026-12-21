@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Admin dashboard', ~{::main}, ~{::script})}">
+<body>
+<main class="flex-grow-1"><div class="container py-4 py-lg-5"><div class="admin-shell">
+<aside th:replace="~{admin/layout :: sidebar}"></aside>
+<div class="admin-main min-w-0">
+<div class="page-head">
+  <div><div class="eyebrow mb-1">Admin</div><h1>Dashboard</h1></div>
+  <a class="btn btn-warning" th:href="@{/admin/movies/new}"><i class="bi bi-plus-lg"></i> Add movie</a>
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xxl-4 g-3 mb-4">
+  <div class="col" th:each="s : ${stats}"><a class="panel stat-card h-100" th:classappend="'tone-' + ${s.tone}" th:href="@{${s.link}}">
+    <div class="ico"><i class="bi" th:classappend="${s.icon}"></i></div>
+    <div class="label" th:text="${s.label}"></div><div class="value" th:text="${s.value}"></div>
+  </a></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8"><div class="panel h-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h6 mb-0">Revenue, last 6 months</h2>
+      <span class="small text-body-secondary">Rentals + late fees</span>
+    </div>
+    <div style="height:260px"><canvas id="revChart" aria-label="Monthly revenue bar chart" role="img"></canvas></div>
+    <details class="small mt-3"><summary class="text-body-secondary">Show data table</summary>
+      <table class="table table-sm mt-2"><thead><tr><th>Month</th><th class="text-end">Revenue</th></tr></thead>
+        <tbody><tr th:each="r : ${revenue}"><td th:text="${r.month}"></td><td class="text-end" th:text="${@fmt.m(r.amount)}"></td></tr></tbody></table>
+    </details>
+  </div></div>
+  <div class="col-xl-4"><div class="panel h-100">
+    <h2 class="h6 mb-3">Most rented</h2>
+    <ol class="rank-list">
+      <li th:each="t : ${topMovies}">
+        <img th:if="${t.movie.posterUrl}" th:src="@{${t.movie.posterUrl}}" alt="">
+        <a class="flex-grow-1 text-body text-decoration-none fw-semibold text-truncate" th:href="@{/movies/{id}(id=${t.movie.id})}" th:text="${t.movie.title}"></a>
+        <span class="small text-body-secondary text-nowrap" th:text="${@fmt.n(t.count, 'rental')}"></span>
+      </li>
+      <li th:if="${topMovies.isEmpty()}" class="text-body-secondary">No rentals yet.</li>
+    </ol>
+  </div></div>
+</div>
+
+<div class="row g-4 mt-1 align-items-start">
+  <div class="col-xl-6"><div class="panel">
+    <h2 class="h6 mb-3"><i class="bi bi-alarm text-danger me-1"></i> Overdue rentals</h2>
+    <div th:each="r, it : ${overdue}" class="d-flex align-items-center gap-3 py-2" th:classappend="${!it.first} ? 'border-top'">
+      <div class="flex-grow-1 min-w-0">
+        <div class="fw-semibold text-truncate" th:text="${r.movie.title}"></div>
+        <div class="small text-body-secondary"><a th:href="@{/admin/users/{id}(id=${r.user.id})}" th:text="${r.user.fullName}"></a> · [[${@fmt.n(@fees.daysLate(r), 'day')}]] late · [[${@fmt.m(@fees.accrued(r))}]]</div>
+      </div>
+      <form method="post" th:action="@{/admin/rentals/{id}/return(id=${r.id})}"><button class="btn btn-sm btn-outline-warning">Check in</button></form>
+    </div>
+    <div th:if="${overdue.isEmpty()}" class="empty-state py-4"><i class="bi bi-emoji-smile"></i>Nothing overdue.</div>
+  </div></div>
+  <div class="col-xl-6"><div class="panel">
+    <h2 class="h6 mb-3">Recent rentals</h2>
+    <div th:each="r, it : ${recent}" class="d-flex align-items-center gap-3 py-2" th:classappend="${!it.first} ? 'border-top'">
+      <div class="flex-grow-1 min-w-0"><div class="fw-semibold text-truncate" th:text="${r.movie.title}"></div><div class="small text-body-secondary">[[${r.user.fullName}]] · [[${@fmt.d(r.rentedAt)}]]</div></div>
+      <span th:replace="~{fragments :: badge(${r})}"></span>
+    </div>
+    <div th:if="${recent.isEmpty()}" class="empty-state py-4"><i class="bi bi-inbox"></i>No rentals yet.</div>
+  </div></div>
+</div>
+</div></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const data = /*[[${revenue}]]*/ [];
+  const fmt = v => '$' + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const label = m => new Date(m + '-01T00:00:00').toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
+  Chart.defaults.font.family = '"JetBrains Mono", monospace';
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const themed = () => ({
+    muted: css('--rb-muted'), text: css('--rb-text'),
+    grid: `rgba(${css('--rb-ink-rgb')}, .12)`, tipBg: css('--rb-surface'), tipBorder: css('--rb-ink'), ink: css('--rb-ink'),
+  });
+  let t = themed();
+  const chart = new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => label(d.month)),
+      datasets: [{
+        label: 'Revenue', data: data.map(d => Number(d.amount)),
+        backgroundColor: css('--rb-accent'), hoverBackgroundColor: css('--rb-gold'),
+        borderColor: css('--rb-ink'), borderWidth: 2,
+        borderRadius: 0, borderSkipped: 'bottom',
+        maxBarThickness: 40, categoryPercentage: 0.7,
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: t.tipBg, borderColor: t.tipBorder,
+          titleColor: t.text, bodyColor: t.text, borderWidth: 2, padding: 10, cornerRadius: 2, displayColors: false,
+          callbacks: { label: c => fmt(c.parsed.y) }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: t.muted } },
+        y: { beginAtZero: true, border: { display: false }, grid: { color: t.grid },
+             ticks: { color: t.muted, callback: v => '$' + v, maxTicksLimit: 5 } }
+      }
+    }
+  });
+  window.addEventListener('rb-theme-change', () => {
+    t = themed();
+    const o = chart.options;
+    o.scales.x.ticks.color = o.scales.y.ticks.color = t.muted;
+    o.scales.y.grid.color = t.grid;
+    chart.data.datasets[0].borderColor = t.ink;
+    Object.assign(o.plugins.tooltip, { backgroundColor: t.tipBg, borderColor: t.tipBorder, titleColor: t.text, bodyColor: t.text });
+    chart.update('none');
+  });
+</script>
+</body>
+</html>
