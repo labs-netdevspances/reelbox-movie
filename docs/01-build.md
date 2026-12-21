@@ -111,19 +111,10 @@ you can tell the jars apart on the server.
 
 ### How the published releases are built
 
-The jars on the Releases page are built by GitHub Actions, using `.github/workflows/release.yml`, the same way as
-this step: Java 21, `mvn clean package`, tests included. To publish a version:
-
-```bash
-# 1. set <version>1.1.0</version> in pom.xml, commit and push
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-Pushing the tag starts the workflow (watch it under the repository's **Actions** tab). It refuses to publish if the tag
-doesn't match the version in `pom.xml` or a test fails. Otherwise it creates the release with the jar and a
-`.sha256` checksum file. To check a download: `sha256sum -c movie-rental-1.1.0.jar.sha256` (on macOS,
-`shasum -a 256 -c …`).
+The jars on the Releases page are built by GitHub Actions (`.github/workflows/release.yml`) the same way as this
+step: Java 21, `mvn clean package`, tests included. The workflow starts when a version tag such as `v1.1.0` is
+pushed; [3. Releasing a new version](03-releasing.md) walks through it. Each release also has a `.sha256` file to
+check the download: `sha256sum -c movie-rental-1.1.0.jar.sha256` (on macOS, `shasum -a 256 -c …`).
 
 ---
 
@@ -223,6 +214,6 @@ The full list is in the [README](../README.md#configuration).
 | `ADMIN_PASSWORD must be at least 12 characters` | Use a longer password. |
 | You log in and land back on the login page | You're on `http://` in prod mode. Set `SESSION_COOKIE_SECURE=false`. |
 | `Tests run: … Failures: 1` | Read the test name and message above the summary; fix the code before deploying. |
-| Release workflow: `Tag v… does not match pom.xml version` | Delete the tag (`git push origin :v1.1.0` and `git tag -d v1.1.0`), fix `<version>`, tag again. |
+| Release workflow failed | See [When something goes wrong](03-releasing.md#when-something-goes-wrong). |
 
 **Next:** [2. Deploying to AWS](02-deploy-aws.md)
