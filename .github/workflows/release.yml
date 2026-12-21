@@ -1,0 +1,79 @@
+# Builds and tests ReelBox, then publishes the executable jar as a GitHub Release.
+#
+# To release: set <version> in pom.xml (for example 1.1.0), commit, then push a matching tag:
+#   git tag v1.1.0
+#   git push origin v1.1.0
+# The release appears under https://github.com/<owner>/<repo>/releases with the jar and its SHA-256 checksum.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write          # create the release and upload the jar
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21 (Amazon Corretto, the JDK that AWS uses)
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: "21"
+          cache: maven
+
+      - name: Check that the tag matches the version in pom.xml
+        id: version
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          tag="${GITHUB_REF_NAME}"
+          echo "pom.xml version: $version, tag: $tag"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::Tag $tag does not match pom.xml version $version. Set <version>${tag#v}</version> in pom.xml, or tag v$version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build and run the tests
+        run: mvn -B clean package
+
+      - name: Write the checksum
+        working-directory: target
+        run: sha256sum "movie-rental-${{ steps.version.outputs.version }}.jar" > "movie-rental-${{ steps.version.outputs.version }}.jar.sha256"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          ## Run it
+
+          Requires Java 21 or newer.
+
+          \`\`\`bash
+          java -jar movie-rental-${VERSION}.jar
+          \`\`\`
+
+          For production (AWS), see [docs/02-deploy-aws.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/02-deploy-aws.md).
+          Check the download with \`sha256sum -c movie-rental-${VERSION}.jar.sha256\`.
+
+          EOF
+          gh release create "$GITHUB_REF_NAME" \
+            "target/movie-rental-${VERSION}.jar" \
+            "target/movie-rental-${VERSION}.jar.sha256" \
+            --title "ReelBox ${VERSION}" \
+            --notes-file notes.md \
+            --generate-notes \
+            --verify-tag

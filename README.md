@@ -76,6 +76,9 @@ java -jar target/movie-rental-1.0.0.jar
 
 ### Deploying it
 
+A ready-to-run jar for each version is on the [Releases page](https://github.com/labs-netdevspances/reelbox-movie/releases),
+built and tested by GitHub Actions when a `v*` tag is pushed (see [Releasing](docs/01-build.md#how-the-published-releases-are-built)).
+
 Step-by-step guides for students:
 1. [Building ReelBox](docs/01-build.md): tools, tests, the executable jar, trying production mode locally
 2. [Deploying to AWS](docs/02-deploy-aws.md): EC2 + RDS, or Elastic Beanstalk + RDS
