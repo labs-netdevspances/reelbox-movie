@@ -6,6 +6,11 @@ with Java 21. The [AWS deployment guide](02-deploy-aws.md) deploys that file.
 **You will:** install the tools, run the app on your computer, run the tests, build the jar, and try the jar in
 production mode before you put it on AWS.
 
+> **Only want to deploy?** A tested jar is published for every version on the repository's
+> [Releases page](https://github.com/labs-netdevspances/reelbox-movie/releases). Download `movie-rental-<version>.jar`,
+> install Java 21 (Step 1, no Maven needed), and go to Step 7, using the downloaded file instead of
+> `target/movie-rental-1.0.0.jar`. Build it yourself when you change the code.
+
 ---
 
 ## How a Spring Boot app is built
@@ -103,6 +108,13 @@ The result is `target/movie-rental-1.0.0.jar` (about 64 MB, mostly the posters a
 
 The `1.0.0` comes from `<version>` in `pom.xml`. Change it (for example to `1.1.0`) when you release a new version, so
 you can tell the jars apart on the server.
+
+### How the published releases are built
+
+The jars on the Releases page are built by GitHub Actions (`.github/workflows/release.yml`) the same way as this
+step: Java 21, `mvn clean package`, tests included. The workflow starts when a version tag such as `v1.1.0` is
+pushed; [3. Releasing a new version](03-releasing.md) walks through it. Each release also has a `.sha256` file to
+check the download: `sha256sum -c movie-rental-1.1.0.jar.sha256` (on macOS, `shasum -a 256 -c …`).
 
 ---
 
@@ -202,5 +214,6 @@ The full list is in the [README](../README.md#configuration).
 | `ADMIN_PASSWORD must be at least 12 characters` | Use a longer password. |
 | You log in and land back on the login page | You're on `http://` in prod mode. Set `SESSION_COOKIE_SECURE=false`. |
 | `Tests run: … Failures: 1` | Read the test name and message above the summary; fix the code before deploying. |
+| Release workflow failed | See [When something goes wrong](03-releasing.md#when-something-goes-wrong). |
 
 **Next:** [2. Deploying to AWS](02-deploy-aws.md)

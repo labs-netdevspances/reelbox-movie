@@ -16,7 +16,9 @@ first and Option 2 later is a good way to see what Beanstalk automates.
 
 **Before you start**
 - Build the jar and try production mode: [1. Building ReelBox](01-build.md). You need
-  `target/movie-rental-1.0.0.jar`.
+  `target/movie-rental-1.0.0.jar`, or the same file downloaded from the repository's
+  [Releases page](https://github.com/labs-netdevspances/reelbox-movie/releases). Wherever this guide says
+  `target/movie-rental-1.0.0.jar`, use the path and version of the jar you have.
 - An AWS account, signed in to the [AWS console](https://console.aws.amazon.com/).
 - Pick **one region** (top-right of the console, for example *US East (N. Virginia) us-east-1*) and use it for
   everything. Resources in different regions can't see each other.
