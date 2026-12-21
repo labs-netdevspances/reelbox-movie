@@ -74,6 +74,12 @@ mvn package
 java -jar target/movie-rental-1.0.0.jar
 ```
 
+### Deploying it
+
+Step-by-step guides for students:
+1. [Building ReelBox](docs/01-build.md): tools, tests, the executable jar, trying production mode locally
+2. [Deploying to AWS](docs/02-deploy-aws.md): EC2 + RDS, or Elastic Beanstalk + RDS
+
 ### Production mode
 
 Use the `prod` profile for any copy that is reachable from the internet:
